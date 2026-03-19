@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitLab MR Tracker - Session</title>
+    <link rel="stylesheet" href="style.css?v=31.0">
+</head>
+<body>
+    <div class="container">
+        <!-- User Button (Top Right) -->
+        <div id="userButton" class="user-button" style="display: none;">
+            <button id="userProfileBtn" class="user-profile-btn">
+                <span id="userIcon">👤</span>
+                <span id="userDisplayName"></span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div id="userDropdown" class="user-dropdown">
+                <div class="user-info">
+                    <div class="user-name" id="dropdownUserName"></div>
+                    <div class="user-email" id="dropdownUserEmail"></div>
+                </div>
+                <hr>
+                <button id="gitlabTokenBtn" class="dropdown-item">
+                    <span>🔑</span> GitLab Token
+                </button>
+                <button id="settingsBtn" class="dropdown-item">
+                    <span>⚙️</span> Settings
+                </button>
+                <hr>
+                <button id="signOutBtn" class="dropdown-item sign-out">
+                    <span>🚪</span> Sign Out
+                </button>
+                <button id="backToHomeBtn" class="dropdown-item">
+                    <span>🏠</span> Back to Home
+                </button>
+            </div>
+        </div>
+
+        <div class="header">
+            <div class="header-left">
+                <h1 id="sessionTitle">Session Title</h1>
+                <p id="sessionInfo">
+                    <span id="sessionDescription"></span><br>
+                    Created by: <span id="creatorName"></span>
+                </p>
+            </div>
+            <div class="header-center">
+                <button id="shareBtn" class="share-btn">📋 Share</button>
+                <button id="requestsBtn" class="requests-btn">🔔 Access Requests <span id="requestCount">0</span></button>
+                <button id="refreshAllBtn" class="refresh-btn">🔄 Refresh All MRs</button>
+            </div>
+            <div class="header-right">
+                <div class="authorized-users-panel">
+                    <h3>👥 Authorized Users</h3>
+                    <div id="authorizedUsersList" class="authorized-users-list">
+                        <!-- Authorized users will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="session-area">
+                <div class="session-info-table">
+                    <table>
+                        <tbody>
+                            <tr class="session-creator-row">
+                                <td class="label">Created by:</td>
+                                <td id="sessionCreatorCell" class="creator-name"></td>
+                            </tr>
+                            <tr>
+                                <td class="label">Created:</td>
+                                <td id="sessionCreatedCell" class="session-date"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="add-link-section">
+                    <button id="addNewMRBtn" class="add-new-link-btn">➕ Add Merge Request Link</button>
+                </div>
+
+                <div id="mrContainer" class="links-container">
+                    <!-- Multiple MR tables will be generated here -->
+                </div>
+                
+                <!-- Loading indicator -->
+                <div id="loadingIndicator" class="loading-indicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>Fetching MR data from GitLab...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Access Request Modal -->
+        <div class="modal access-request-modal" id="accessRequestModal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Request Access to Session</h3>
+                    <span class="close" id="closeAccessModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <p>You need permission from the session creator to access this session.</p>
+                    <p><strong>Your GitLab account will be used:</strong> <span id="displayUserName"></span></p>
+                    <p>Click below to send an access request to the session creator.</p>
+                </div>
+                <div class="modal-actions">
+                    <button id="sendAccessRequestBtn" class="submit-btn">Send Access Request</button>
+                    <button id="closeAccessModal2" class="revoke-btn">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Access Requests Modal -->
+        <div class="modal requests-modal" id="requestsModal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Access Requests</h3>
+                    <span class="close" id="closeRequestsModal">&times;</span>
+                </div>
+                <div id="requestsList" class="requests-list">
+                    <!-- Requests will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Add MR Modal -->
+        <div class="modal add-link-modal" id="addMRModal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add GitLab Merge Request</h3>
+                    <span class="close" id="closeMRModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="addMRForm">
+                        <div class="form-group">
+                            <label for="mrUrl">GitLab MR URL:</label>
+                            <input type="url" id="mrUrl" required placeholder="https://gitlab.com/group/project/-/merge_requests/123">
+                            <small>Enter the full URL to the GitLab merge request</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="mrDescription">Description (Optional):</label>
+                            <textarea id="mrDescription" placeholder="Brief description or notes about this MR" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="modal-actions">
+                            <button type="submit" class="submit-btn">Add Merge Request</button>
+                            <button type="button" id="cancelAddMR" class="cancel-btn">Cancel</button>
+                        </div>
+                    </form>
+                    
+                    <div id="mrPreview" class="mr-preview" style="display: none;">
+                        <h4>MR Preview:</h4>
+                        <div id="mrPreviewContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- GitLab Token Modal -->
+        <div id="gitlabTokenModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>GitLab Access Token</h3>
+                    <span class="close" id="closeTokenModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                     <div class="token-update">
+                        <h4>Update Token</h4>
+                        <form id="updateTokenForm">
+                            <div class="form-group">
+                                <label for="newGitlabToken">New GitLab Access Token:</label>
+                                <input type="password" id="newGitlabToken" placeholder="Enter new access token" autocomplete="off">
+                                <small>Token will be encrypted and stored securely</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="gitlabInstanceUrl">GitLab Instance URL:</label>
+                                <input type="url" id="gitlabInstanceUrl" placeholder="https://gitlab.com">
+                            </div>
+                            
+                            <div class="modal-actions">
+                                <button type="submit" class="update-btn">Update Token</button>
+                                <button type="button" id="testTokenBtn" class="test-btn">Test Connection</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- MR Details Modal -->
+        <div id="mrDetailsModal" class="modal" style="display: none;">
+            <div class="modal-content large">
+                <div class="modal-header">
+                    <h3 id="mrDetailsTitle">Merge Request Details</h3>
+                    <span class="close" id="closeMRDetailsModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div id="mrDetailsContent">
+                        <!-- MR details will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Error/Success Messages -->
+        <div id="messageContainer" class="message-container"></div>
+    </div>
+    
+    <!-- Theme Customizer Button -->
+    <button id="themeCustomizerBtn" class="theme-customizer-btn">
+        🎨
+    </button>
+    
+    <!-- Theme Customizer Popup -->
+    <div id="themeCustomizerPopup" class="theme-customizer-popup">
+        <div class="theme-customizer-content">
+            <div class="theme-customizer-header">
+                <h3>Theme Customizer</h3>
+                <button id="themeCustomizerClose" class="theme-customizer-close">&times;</button>
+            </div>
+            
+            <div class="color-picker-group">
+                <label class="color-picker-label" for="primaryColorPicker">Primary Color</label>
+                <div class="color-picker-container">
+                    <input type="color" id="primaryColorPicker" class="color-picker" value="#FC6D26">
+                    <div class="color-preview" id="primaryColorPreview"></div>
+                    <span class="color-value" id="primaryColorValue">#FC6D26</span>
+                </div>
+            </div>
+            
+            <div class="color-picker-group">
+                <label class="color-picker-label" for="secondaryColorPicker">Secondary Color</label>
+                <div class="color-picker-container">
+                    <input type="color" id="secondaryColorPicker" class="color-picker" value="#FCA326">
+                    <div class="color-preview" id="secondaryColorPreview"></div>
+                    <span class="color-value" id="secondaryColorValue">#FCA326</span>
+                </div>
+            </div>
+            
+            <button id="resetColorsBtn" class="reset-colors-btn">Reset to GitLab Colors</button>
+        </div>
+    </div>
+    
+    <script src="firebase-config.js?v=31.0"></script>
+    <script src="gitlab-api.js?v=31.0"></script>
+    <script>
+        function loadSessionScript() {
+            if (window.FirebaseAPI && typeof window.FirebaseAPI.checkExistingSession === 'function') {
+                var s = document.createElement('script');
+                s.src = 'session.js?v=31.0';
+                document.body.appendChild(s);
+            } else {
+                setTimeout(loadSessionScript, 50);
+            }
+        }
+        setTimeout(loadSessionScript, 50);
+    </script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitLab MR Tracker</title>
+    <link rel="stylesheet" href="style.css?v=32.0">
+</head>
+<body>
+    <div class="container">
+        <!-- User Button (Top Right) -->
+        <div id="userButton" class="user-button" style="display: none;">
+            <button id="userProfileBtn" class="user-profile-btn">
+                <span id="userIcon">👤</span>
+                <span id="userDisplayName"></span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div id="userDropdown" class="user-dropdown">
+                <div class="user-info">
+                    <div class="user-name" id="dropdownUserName"></div>
+                    <div class="user-email" id="dropdownUserEmail"></div>
+                </div>
+                <hr>
+                <button id="gitlabTokenBtn" class="dropdown-item">
+                    <span>🔑</span> GitLab Token
+                </button>
+                <button id="settingsBtn" class="dropdown-item">
+                    <span>⚙️</span> Settings
+                </button>
+                <hr>
+                <button id="signOutBtn" class="dropdown-item sign-out">
+                    <span>🚪</span> Sign Out
+                </button>
+            </div>
+        </div>
+
+        <!-- GitLab OAuth Container -->
+        <div id="gitlabAuthContainer" class="auth-container">
+            <div class="header">
+                <h1>🦊 GitLab MR Tracker</h1>
+                <p>Sign in with your GitLab account to track merge requests</p>
+            </div>
+            
+            <div class="auth-content">
+                <div class="auth-info">
+                    <h3>🚀 Features</h3>
+                    <ul>
+                        <li>Real-time MR status tracking from GitLab</li>
+                        <li>Automatic approval detection</li>
+                        <li>Pipeline status monitoring</li>
+                        <li>Collaborative session management</li>
+                        <li>Secure GitLab API integration</li>
+                    </ul>
+                </div>
+                
+                <div class="auth-form">
+                    <button id="gitlabSignInBtn" class="gitlab-signin-btn">
+                        <svg class="gitlab-icon" viewBox="0 0 24 24" width="20" height="20">
+                            <path fill="currentColor" d="M12 21.42l-3.62-11.15h7.24L12 21.42z"/>
+                            <path fill="currentColor" d="M2.35 10.27L12 21.42 8.38 10.27H2.35z"/>
+                            <path fill="currentColor" d="M2.35 10.27h6.03L6.25 2.85c-.19-.58-.93-.58-1.12 0L2.35 10.27z"/>
+                            <path fill="currentColor" d="M21.65 10.27L12 21.42l3.62-11.15h6.03z"/>
+                            <path fill="currentColor" d="M21.65 10.27h-6.03l2.13-7.42c.19-.58.93-.58 1.12 0l2.78 7.42z"/>
+                        </svg>
+                        Sign in with GitLab
+                    </button>
+                    
+                    <div class="manual-auth" id="manualAuthSection" style="display: none;">
+                        <h4>Manual Setup</h4>
+                        <p>If GitLab OAuth isn't configured, you can manually enter your details:</p>
+                        <div class="auto-login-info">
+                            <small><strong>🔒 Privacy Note:</strong> Your access token will be stored securely in your browser only (never on our servers). Auto-login will be enabled for 90 days for your convenience.</small>
+                        </div>
+                        
+                        <form id="manualGitLabForm">
+                            <div class="form-group">
+                                <label for="gitlabEmail">GitLab Email:</label>
+                                <input type="email" id="gitlabEmail" required placeholder="Enter your GitLab email">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="userPassword">Create Login Password:</label>
+                                <input type="password" id="userPassword" required placeholder="Create a password for quick login" autocomplete="new-password">
+                                <small>This password will be used for future quick logins</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="gitlabUsername">GitLab Username (Optional):</label>
+                                <input type="text" id="gitlabUsername" placeholder="Enter your GitLab username (optional)">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="gitlabToken">GitLab Access Token:</label>
+                                <input type="password" id="gitlabToken" required placeholder="glpat-xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+                                <small><strong>Required scopes:</strong> <code>api</code>, <code>read_user</code>, <code>read_repository</code> 
+                                <br>Create token at: GitLab → Settings → Access Tokens</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="gitlabUrl">GitLab Instance URL:</label>
+                                <input type="url" id="gitlabUrl" value="https://gitlab.com" required placeholder="https://gitlab.com">
+                            </div>
+                            
+                            <button type="submit" class="manual-signin-btn">Create Account with Auto-Login</button>
+                        </form>
+                        
+                        <div class="quick-login-section" id="quickLoginSection" style="display: none;">
+                            <h4>Quick Login</h4>
+                            <p>Already have an account? Use quick login:</p>
+                            <form id="quickLoginForm">
+                                <div class="form-group">
+                                    <label for="quickEmail">GitLab Email:</label>
+                                    <input type="email" id="quickEmail" required placeholder="Enter your GitLab email" autocomplete="email">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="quickPassword">Login Password:</label>
+                                    <input type="password" id="quickPassword" required placeholder="Enter your login password" autocomplete="current-password">
+                                </div>
+                                
+                                <button type="submit" class="manual-signin-btn">Quick Login</button>
+                            </form>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-toggle">
+                        <a href="#" id="toggleManualAuth">Use manual setup instead</a>
+                        <br><br>
+                        <a href="#" id="toggleQuickLogin">Already have an account? Quick login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Container (shown after authentication) -->
+        <div id="mainContainer" class="main-container" style="display: none;">
+            <div class="header">
+                <div class="header-left">
+                    <h1>🦊 GitLab MR Tracker</h1>
+                    <p>Manage your merge request tracking sessions</p>
+                </div>
+            </div>
+            
+            <!-- Create Session Form -->
+            <div class="form-container">
+                <h2>Create New Session</h2>
+                <form id="createSessionForm">
+                    <div class="form-group">
+                        <label for="sessionTitle">Session Title:</label>
+                        <input type="text" id="sessionTitle" name="sessionTitle" required placeholder="Enter session title" autocomplete="off">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sessionDescription">Description (Optional):</label>
+                        <textarea id="sessionDescription" name="sessionDescription" placeholder="Brief description of this tracking session" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sessionPassword">Session Password:</label>
+                        <input type="password" id="sessionPassword" name="sessionPassword" required placeholder="Enter password for session access" autocomplete="new-password">
+                    </div>
+                    
+                    <button type="submit" class="create-btn">Create Session</button>
+                </form>
+            </div>
+            
+            <!-- User Sessions List -->
+            <div class="sessions-container">
+                <h2>Your Sessions</h2>
+                <div id="sessionsList" class="sessions-list">
+                    <!-- Sessions will be populated here -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- GitLab Token Modal -->
+        <div id="gitlabTokenModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>GitLab Access Token</h3>
+                    <span class="close" id="closeTokenModal">&times;</span>
+                </div>
+                <div class="modal-body">
+                    
+                    <div class="token-update">
+                        <h4>Update Token</h4>
+                        <form id="updateTokenForm">
+                            <div class="form-group">
+                                <label for="newGitlabToken">New GitLab Access Token:</label>
+                                <input type="password" id="newGitlabToken" placeholder="Enter new access token" autocomplete="off">
+                                <small>Token will be encrypted and stored securely</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="gitlabInstanceUrl">GitLab Instance URL:</label>
+                                <input type="url" id="gitlabInstanceUrl" placeholder="https://gitlab.com">
+                            </div>
+                            
+                            <div class="modal-actions">
+                                <button type="submit" class="update-btn">Update Token</button>
+                                <button type="button" id="testTokenBtn" class="test-btn">Test Connection</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Error/Success Messages -->
+        <div id="messageContainer" class="message-container"></div>
+    </div>
+    
+    <!-- Theme Customizer Button -->
+    <button id="themeCustomizerBtn" class="theme-customizer-btn">
+        🎨
+    </button>
+    
+    <!-- Theme Customizer Popup -->
+    <div id="themeCustomizerPopup" class="theme-customizer-popup">
+        <div class="theme-customizer-content">
+            <div class="theme-customizer-header">
+                <h3>Theme Customizer</h3>
+                <button id="themeCustomizerClose" class="theme-customizer-close">&times;</button>
+            </div>
+            
+            <div class="color-picker-group">
+                <label class="color-picker-label" for="primaryColorPicker">Primary Color</label>
+                <div class="color-picker-container">
+                    <input type="color" id="primaryColorPicker" class="color-picker" value="#FC6D26">
+                    <div class="color-preview" id="primaryColorPreview"></div>
+                    <span class="color-value" id="primaryColorValue">#FC6D26</span>
+                </div>
+            </div>
+            
+            <div class="color-picker-group">
+                <label class="color-picker-label" for="secondaryColorPicker">Secondary Color</label>
+                <div class="color-picker-container">
+                    <input type="color" id="secondaryColorPicker" class="color-picker" value="#FCA326">
+                    <div class="color-preview" id="secondaryColorPreview"></div>
+                    <span class="color-value" id="secondaryColorValue">#FCA326</span>
+                </div>
+            </div>
+            
+            <button id="resetColorsBtn" class="reset-colors-btn">Reset to GitLab Colors</button>
+        </div>
+    </div>
+    
+    <script src="firebase-config.js?v=31.0"></script>
+    <script src="gitlab-api.js?v=31.0"></script>
+    <script>
+        // Load main script only after FirebaseAPI is ready (async IIFE needs time)
+        function loadMainScript() {
+            if (window.FirebaseAPI && typeof window.FirebaseAPI.signInManuallyWithPassword === 'function') {
+                console.log('FirebaseAPI fully ready, loading main script...');
+                var s = document.createElement('script');
+                s.src = 'script.js?v=31.0';
+                document.body.appendChild(s);
+            } else {
+                setTimeout(loadMainScript, 50);
+            }
+        }
+        setTimeout(loadMainScript, 50);
+    </script>
+</body>
+</html>

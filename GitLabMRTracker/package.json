@@ -1,0 +1,41 @@
+{
+  "name": "gitlab-mr-tracker",
+  "version": "1.0.0",
+  "description": "A comprehensive merge request tracking system with real-time GitLab integration",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python -m http.server 8000",
+    "serve": "npx serve .",
+    "firebase:deploy": "firebase deploy",
+    "firebase:rules": "firebase deploy --only firestore:rules",
+    "firebase:indexes": "firebase deploy --only firestore:indexes"
+  },
+  "keywords": [
+    "gitlab",
+    "merge-request",
+    "tracking",
+    "collaboration",
+    "firebase",
+    "javascript",
+    "web-app"
+  ],
+  "author": "GitLab MR Tracker Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-repo/gitlab-mr-tracker"
+  },
+  "bugs": {
+    "url": "https://github.com/your-repo/gitlab-mr-tracker/issues"
+  },
+  "homepage": "https://your-gitlab-mr-tracker.web.app",
+  "dependencies": {
+    "firebase": "^10.8.0"
+  },
+  "devDependencies": {
+    "firebase-tools": "^13.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

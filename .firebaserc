@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "gitlab-mr-mate"
+  },
+  "targets": {
+    "gitlab-mr-mate": {
+      "hosting": {
+        "gitlab-mr-tracker": [
+          "gitlab-mr-tracker"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
